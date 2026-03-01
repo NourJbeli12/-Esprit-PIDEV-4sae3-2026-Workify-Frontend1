@@ -3,6 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MyOffer } from '../models/my-offer.model';
 
+export interface CreateOfferRequest {
+  price: number;
+  deliveryTime: string;
+  description: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -48,6 +54,17 @@ export class OffersService {
     offer
   );
 
+  }
+
+  createOfferForProject(
+    projectId: number,
+    freelancerId: number,
+    payload: CreateOfferRequest,
+  ): Observable<MyOffer> {
+    return this.http.post<MyOffer>(
+      `${this.apiUrl}/project/${projectId}/freelancer/${freelancerId}`,
+      payload,
+    );
   }
 
   // =========================

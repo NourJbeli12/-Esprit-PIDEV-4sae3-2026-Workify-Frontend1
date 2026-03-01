@@ -1,21 +1,32 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AuthService, UserRole } from '../../services/auth.service';
+import { OfferNotificationWebsocketService } from '../../services/offer-notification-websocket.service';
+import { OfferNotification } from '../../models/offer-notification.model';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
   mobileMenuOpen = false;
   currentPath = '';
   currentRole: UserRole | null = null;
+  notifications: OfferNotification[] = [];
+  isNotificationsOpen = false;
+  hasUnreadNotifications = false;
+
+  private readonly notificationClientId = 1;
+  private roleSubscription?: Subscription;
+  private notificationSubscription?: Subscription;
 
   constructor(
     private router: Router,
     private authService: AuthService,
+    private notificationWebsocketService: OfferNotificationWebsocketService,
   ) {}
 
   ngOnInit(): void {
@@ -30,9 +41,16 @@ export class HeaderComponent implements OnInit {
     // Set initial path
     this.currentPath = this.router.url;
 
-    this.authService.role$.subscribe((role) => {
+    this.roleSubscription = this.authService.role$.subscribe((role) => {
       this.currentRole = role;
+      this.handleRoleChange(role);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.roleSubscription?.unsubscribe();
+    this.notificationSubscription?.unsubscribe();
+    this.notificationWebsocketService.disconnect();
   }
 
   toggleMobileMenu(): void {
@@ -49,6 +67,29 @@ export class HeaderComponent implements OnInit {
 
   get isClient(): boolean {
     return this.currentRole === 'client';
+  }
+
+  get canShowNotifications(): boolean {
+    return this.isClient || this.isFreelancer;
+  }
+
+  get notificationsTitle(): string {
+    return this.isFreelancer ? 'Project Notifications' : 'Offer Notifications';
+  }
+
+  get notificationCount(): number {
+    return this.notifications.length;
+  }
+
+  toggleNotifications(): void {
+    this.isNotificationsOpen = !this.isNotificationsOpen;
+    if (this.isNotificationsOpen) {
+      this.hasUnreadNotifications = false;
+    }
+  }
+
+  closeNotifications(): void {
+    this.isNotificationsOpen = false;
   }
 
   logoutLoading = false;
@@ -99,5 +140,37 @@ export class HeaderComponent implements OnInit {
     }
 
     return false;
+  }
+
+  private handleRoleChange(role: UserRole | null): void {
+    if (role !== 'client' && role !== 'freelancer') {
+      this.closeNotifications();
+      this.notifications = [];
+      this.hasUnreadNotifications = false;
+      this.notificationSubscription?.unsubscribe();
+      this.notificationSubscription = undefined;
+      this.notificationWebsocketService.disconnect();
+      return;
+    }
+
+    if (!this.notificationSubscription) {
+      this.notificationSubscription =
+        this.notificationWebsocketService.notifications$.subscribe(
+          (notification) => {
+            this.notifications = [notification, ...this.notifications].slice(0, 20);
+            this.hasUnreadNotifications = true;
+            this.isNotificationsOpen = true;
+          },
+        );
+    }
+
+    if (role === 'client') {
+      this.notificationWebsocketService.connectToClientNotifications(
+        this.notificationClientId,
+      );
+      return;
+    }
+
+    this.notificationWebsocketService.connectToFreelancerNotifications();
   }
 }

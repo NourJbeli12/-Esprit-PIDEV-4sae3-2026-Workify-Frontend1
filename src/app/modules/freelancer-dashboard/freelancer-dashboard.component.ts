@@ -15,6 +15,7 @@ type RevenueSplit = {
   amount: number;
   colorClass: string;
 };
+
 type CompletionStat = { label: string; value: string };
 
 @Component({
@@ -23,7 +24,6 @@ type CompletionStat = { label: string; value: string };
   styleUrls: ['./freelancer-dashboard.component.css'],
 })
 export class FreelancerDashboardComponent {
-  /* ── KPIs ── */
   kpis: FreelancerKpi[] = [
     { label: 'Active Contracts', value: '5', change: '+1 this week' },
     { label: 'Pending Proposals', value: '11', change: '+4 this week' },
@@ -31,7 +31,6 @@ export class FreelancerDashboardComponent {
     { label: 'Profile Views', value: '184', change: '+26 this week' },
   ];
 
-  /* ── Bar chart ── */
   monthlyEarnings: EarningsPoint[] = [
     { month: 'Jan', amount: 3800 },
     { month: 'Feb', amount: 4400 },
@@ -47,7 +46,6 @@ export class FreelancerDashboardComponent {
     return Math.round((amount / this.maxEarnings) * 100);
   }
 
-  /* ── Skill demand ── */
   skillDemand: SkillDemand[] = [
     { skill: 'Angular', demand: 80 },
     { skill: 'UI / UX Design', demand: 62 },
@@ -56,7 +54,6 @@ export class FreelancerDashboardComponent {
     { skill: 'TypeScript', demand: 71 },
   ];
 
-  /* ── Recent proposals ── */
   recentProposals: Proposal[] = [
     {
       title: 'E-commerce Redesign',
@@ -90,14 +87,12 @@ export class FreelancerDashboardComponent {
     },
   ];
 
-  /* ── Completion stats ── */
   completionStats: CompletionStat[] = [
     { label: 'Completed', value: '47' },
     { label: 'On Time', value: '44' },
     { label: 'Repeat Hire', value: '68%' },
   ];
 
-  /* ── Weekly activity ── */
   weekActivity: DayActivity[] = [
     { label: 'MON', hrs: 6, color: '#2563ff' },
     { label: 'TUE', hrs: 8, color: '#2563ff' },
@@ -112,7 +107,6 @@ export class FreelancerDashboardComponent {
     return Math.max(...this.weekActivity.map((d) => d.hrs));
   }
 
-  /* ── Revenue split ── */
   revenueSplit: RevenueSplit[] = [
     { type: 'Fixed Projects', amount: 3800, colorClass: 'bg-blue-500' },
     { type: 'Hourly Retainer', amount: 1920, colorClass: 'bg-violet-500' },
@@ -137,7 +131,6 @@ export class FreelancerDashboardComponent {
     return classes[index % classes.length];
   }
 
-  /* ── TrackBy helpers ── */
   trackByLabel(_: number, item: FreelancerKpi): string {
     return item.label;
   }

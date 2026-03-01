@@ -72,6 +72,6 @@ export class LoginComponent {
       return;
     }
 
-    this.router.navigate(['/projects']);
+    this.router.navigate(['/my-offers']);
   }
 }

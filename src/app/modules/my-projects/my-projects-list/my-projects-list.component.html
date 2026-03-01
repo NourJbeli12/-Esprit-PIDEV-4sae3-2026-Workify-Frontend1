@@ -201,6 +201,7 @@
           </button>
 
           <button
+            *ngIf="canManageProjects"
             (click)="openCreateForm()"
             class="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-blue-500 text-white font-semibold shadow-sm hover:bg-blue-600 transition text-sm lg:text-base"
           >
@@ -443,7 +444,7 @@
               </div>
             </div>
 
-            <div class="mt-6 grid grid-cols-3 gap-2">
+            <div class="mt-6 grid gap-2" [ngClass]="canManageProjects ? 'grid-cols-3' : 'grid-cols-1'">
               <button
                 class="px-3 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition text-sm"
                 (click)="
@@ -453,12 +454,14 @@
                 View
               </button>
               <button
+                *ngIf="canManageProjects"
                 class="px-3 py-2 border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition text-sm"
                 (click)="openEditForm(project, $event)"
               >
                 Edit
               </button>
               <button
+                *ngIf="canManageProjects"
                 class="px-3 py-2 border border-red-200 text-red-600 font-semibold rounded-lg hover:bg-red-50 transition text-sm"
                 (click)="openDeleteConfirm(project, $event)"
               >
@@ -528,6 +531,7 @@
             Create your first project to get started
           </p>
           <button
+            *ngIf="canManageProjects"
             (click)="openCreateForm()"
             class="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition"
           >
@@ -679,7 +683,7 @@
 
 <!-- Create / Edit Modal -->
 <div
-  *ngIf="showCreateModeModal"
+  *ngIf="showCreateModeModal && canManageProjects"
   class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center px-4 z-50"
   (click)="closeCreateModeModal()"
 >
@@ -727,7 +731,7 @@
 
 <!-- Create / Edit Modal -->
 <div
-  *ngIf="showForm"
+  *ngIf="showForm && canManageProjects"
   class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center px-4 py-6 z-50 overflow-y-auto"
   (click)="cancelForm()"
 >
@@ -1006,7 +1010,7 @@
 
 <!-- Delete Confirmation Modal -->
 <div
-  *ngIf="confirmDeleteOpen"
+  *ngIf="confirmDeleteOpen && canManageProjects"
   class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center px-4 z-50"
 >
   <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">

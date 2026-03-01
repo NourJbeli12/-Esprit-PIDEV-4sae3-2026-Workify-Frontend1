@@ -7,6 +7,7 @@ import {
   ProjectCategory,
 } from '../../../models/my-project.model';
 import { MyProjectsService } from '../../../services/my-projects.service';
+import { AuthService } from '../../../services/auth.service';
 
 type ProjectCard = MyProject & {
   clientId: string;
@@ -60,7 +61,12 @@ export class MyProjectsListComponent implements OnInit {
   constructor(
     private router: Router,
     private myProjectsService: MyProjectsService,
+    private authService: AuthService,
   ) {}
+
+  get canManageProjects(): boolean {
+    return this.authService.getCurrentRole() === 'client';
+  }
 
   ngOnInit(): void {
     this.loadProjects();
@@ -155,6 +161,9 @@ export class MyProjectsListComponent implements OnInit {
   }
 
   openCreateForm(): void {
+    if (!this.canManageProjects) {
+      return;
+    }
     this.showCreateModeModal = true;
     this.isEditing = false;
     this.createMode = null;
@@ -174,6 +183,9 @@ export class MyProjectsListComponent implements OnInit {
   }
 
   openEditForm(project: ProjectCard, event?: MouseEvent): void {
+    if (!this.canManageProjects) {
+      return;
+    }
     if (event) {
       event.stopPropagation();
     }
@@ -269,6 +281,9 @@ export class MyProjectsListComponent implements OnInit {
     });
   }*/
 submitForm(): void {
+  if (!this.canManageProjects) {
+    return;
+  }
   const errors: string[] = [];
 
   // Validation pour les champs obligatoires
@@ -351,6 +366,9 @@ submitForm(): void {
 }
 
   openDeleteConfirm(project: ProjectCard, event?: MouseEvent): void {
+    if (!this.canManageProjects) {
+      return;
+    }
     if (event) {
       event.stopPropagation();
     }
@@ -364,6 +382,9 @@ submitForm(): void {
   }
 
   confirmDelete(): void {
+    if (!this.canManageProjects) {
+      return;
+    }
     if (!this.pendingDelete) {
       return;
     }

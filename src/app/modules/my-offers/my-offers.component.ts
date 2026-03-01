@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { OffersService } from '../../services/offers.service';
+import { OffersService, CreateOfferRequest } from '../../services/offers.service';
 import { ContractService } from '../../services/contract.service';
 import { MyOffer, OfferStatus } from '../../models/my-offer.model';
+import { AuthService } from '../../services/auth.service';
+import { ApiProject } from '../../models/my-project.model';
+import { MyProjectsService } from '../../services/my-projects.service';
 
 @Component({
   selector: 'app-my-offers',
@@ -34,13 +37,36 @@ export class MyOffersComponent implements OnInit {
   generatingContractId: number | null = null;
   contractSuccess: number | null      = null;
 
+  // Freelancer create-offer popup
+  isCreateModalOpen = false;
+  isCreatingOffer = false;
+  createOfferError: string | null = null;
+  availableProjects: ApiProject[] = [];
+  selectedProjectId: number | null = null;
+  newOfferPayload: CreateOfferRequest = {
+    price: 0,
+    deliveryTime: '7 days',
+    description: '',
+  };
+
+  private readonly staticFreelancerId = 1;
+
   constructor(
     private offersService: OffersService,
-    private contractService: ContractService
+    private contractService: ContractService,
+    private authService: AuthService,
+    private myProjectsService: MyProjectsService,
   ) {}
+
+  get isClient(): boolean {
+    return this.authService.getCurrentRole() === 'client';
+  }
 
   ngOnInit(): void {
     this.loadOffers();
+    if (!this.isClient) {
+      this.loadAvailableProjects();
+    }
   }
 
   // ── Chargement ─────────────────────────────────────────
@@ -108,6 +134,7 @@ export class MyOffersComponent implements OnInit {
 
   // ── Modal ────────────────────────────────────────────────
   acceptOffer(id?: number): void {
+    if (!this.isClient) return;
     if (!id) return;
     const offer = this.offers.find(o => o.id === id);
     if (!offer) return;
@@ -117,6 +144,7 @@ export class MyOffersComponent implements OnInit {
   }
 
   rejectOffer(id?: number): void {
+    if (!this.isClient) return;
     if (!id) return;
     const offer = this.offers.find(o => o.id === id);
     if (!offer) return;
@@ -133,6 +161,7 @@ export class MyOffersComponent implements OnInit {
   }
 
   confirmAction(): void {
+    if (!this.isClient) return;
     if (!this.selectedOffer || !this.modalAction) return;
     this.isConfirming = true;
 
@@ -161,6 +190,87 @@ export class MyOffersComponent implements OnInit {
         console.error('Error updating offer:', err);
         this.isConfirming = false;
       }
+    });
+  }
+
+  openCreateModal(): void {
+    if (this.isClient) return;
+    this.createOfferError = null;
+    this.isCreateModalOpen = true;
+  }
+
+  closeCreateModal(): void {
+    this.isCreateModalOpen = false;
+    this.isCreatingOffer = false;
+    this.createOfferError = null;
+    this.newOfferPayload = {
+      price: 0,
+      deliveryTime: '7 days',
+      description: '',
+    };
+  }
+
+  submitCreateOffer(): void {
+    if (this.isClient) return;
+
+    if (!this.selectedProjectId) {
+      this.createOfferError = 'Please select a project.';
+      return;
+    }
+
+    if (!this.newOfferPayload.price || this.newOfferPayload.price <= 0) {
+      this.createOfferError = 'Please enter a valid price.';
+      return;
+    }
+
+    if (!this.newOfferPayload.deliveryTime.trim()) {
+      this.createOfferError = 'Please provide delivery time.';
+      return;
+    }
+
+    if (!this.newOfferPayload.description.trim()) {
+      this.createOfferError = 'Please provide a description.';
+      return;
+    }
+
+    this.createOfferError = null;
+    this.isCreatingOffer = true;
+
+    this.offersService
+      .createOfferForProject(
+        this.selectedProjectId,
+        this.staticFreelancerId,
+        {
+          price: this.newOfferPayload.price,
+          deliveryTime: this.newOfferPayload.deliveryTime.trim(),
+          description: this.newOfferPayload.description.trim(),
+        },
+      )
+      .subscribe({
+        next: () => {
+          this.closeCreateModal();
+          this.loadOffers();
+        },
+        error: (err) => {
+          console.error('Error creating offer:', err);
+          this.createOfferError = 'Failed to create offer. Please try again.';
+          this.isCreatingOffer = false;
+        },
+      });
+  }
+
+  private loadAvailableProjects(): void {
+    this.myProjectsService.getAllProjects().subscribe({
+      next: (projects) => {
+        this.availableProjects = (projects || []).filter(
+          (project) => project?.id != null,
+        );
+        this.selectedProjectId = this.availableProjects[0]?.id ?? null;
+      },
+      error: (err) => {
+        console.error('Error loading projects for offer creation:', err);
+        this.availableProjects = [];
+      },
     });
   }
 

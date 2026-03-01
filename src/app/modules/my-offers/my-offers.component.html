@@ -8,6 +8,14 @@
     <p class="text-slate-600">
       Manage your proposals and track project progress
     </p>
+    <div *ngIf="!isClient" class="mt-6">
+      <button
+        (click)="openCreateModal()"
+        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-semibold hover:shadow-lg transition"
+      >
+        + Create Offer
+      </button>
+    </div>
   </div>
 
   <!-- OFFERS GRID -->
@@ -116,7 +124,7 @@
         </div>
 
         <!-- ACTIONS -->
-        <div class="flex flex-col gap-3">
+        <div *ngIf="isClient" class="flex flex-col gap-3">
 
           <!-- Accept / Reject (PENDING) -->
           <div class="flex gap-3">
@@ -175,11 +183,114 @@
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════
+     MODAL CREATE OFFER (FREELANCER)
+════════════════════════════════════════════════════ -->
+<div *ngIf="isCreateModalOpen"
+     class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 px-4"
+     (click)="closeCreateModal()">
+
+  <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6"
+       (click)="$event.stopPropagation()">
+
+    <h2 class="text-xl font-bold text-slate-900 mb-4">Create New Offer</h2>
+
+    <div *ngIf="createOfferError" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+      {{ createOfferError }}
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Project</label>
+        <div *ngIf="availableProjects.length === 0"
+             class="w-full border border-slate-200 rounded-lg px-3 py-3 text-sm text-slate-500 bg-slate-50">
+          No projects available.
+        </div>
+
+        <div *ngIf="availableProjects.length > 0"
+             class="overflow-x-auto pb-2 -mx-1 px-1">
+          <div class="flex gap-3 min-w-max">
+            <button
+              type="button"
+              *ngFor="let project of availableProjects"
+              (click)="selectedProjectId = project.id"
+              class="w-72 flex-shrink-0 text-left rounded-xl border p-3 transition"
+              [ngClass]="selectedProjectId === project.id
+                ? 'border-cyan-500 bg-cyan-50 ring-2 ring-cyan-200'
+                : 'border-slate-200 bg-white hover:border-cyan-300'"
+            >
+              <p class="text-sm font-semibold text-slate-900 mb-1">
+                {{ project.title || ('Project #' + project.id) }}
+              </p>
+
+              <p class="text-xs text-slate-500 mb-2">
+                Budget: {{ project.budget ?? 'N/A' }}
+              </p>
+
+              <div class="max-h-24 overflow-y-auto pr-1">
+                <p class="text-xs text-slate-600 leading-relaxed whitespace-normal break-words">
+                  {{ project.detailedDescription || project.shortDescription || 'No description provided.' }}
+                </p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Price</label>
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="newOfferPayload.price"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Delivery Time</label>
+        <input
+          type="text"
+          [(ngModel)]="newOfferPayload.deliveryTime"
+          placeholder="7 days"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+        <textarea
+          rows="4"
+          [(ngModel)]="newOfferPayload.description"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          placeholder="I can complete your project with high quality."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="mt-6 flex gap-3">
+      <button
+        (click)="closeCreateModal()"
+        class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium transition"
+      >
+        Cancel
+      </button>
+      <button
+        (click)="submitCreateOffer()"
+        [disabled]="isCreatingOffer"
+        class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-semibold hover:shadow-lg transition disabled:opacity-60"
+      >
+        {{ isCreatingOffer ? 'Creating...' : 'Create Offer' }}
+      </button>
+    </div>
+  </div>
+</div>
+
 
 <!-- ═══════════════════════════════════════════════════
      MODAL CONFIRM Accept / Reject
 ════════════════════════════════════════════════════ -->
-<div *ngIf="isModalOpen"
+<div *ngIf="isModalOpen && isClient"
      class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 px-4"
      (click)="closeModal()">
 

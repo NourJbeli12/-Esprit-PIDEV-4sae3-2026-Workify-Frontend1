@@ -182,15 +182,15 @@
               <ng-container [ngSwitch]="t.key">
 
                 <span *ngSwitchCase="'interfaces'">
-                  {{ r.interfaces_recommandees?.length || 0 }}
+                  {{ r.interfaces_recommandees.length || 0 }}
                 </span>
 
                 <span *ngSwitchCase="'palettes'">
-                  {{ r.palettes_recommandees?.length || 0 }}
+                  {{ r.palettes_recommandees.length || 0 }}
                 </span>
 
                 <span *ngSwitchCase="'projets'">
-                  {{ r.projets_similaires?.length || 0 }}
+                  {{ r.projets_similaires.length || 0 }}
                 </span>
 
                 <span *ngSwitchCase="'web'">

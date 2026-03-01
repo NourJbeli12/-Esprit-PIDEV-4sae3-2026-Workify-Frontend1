@@ -95,10 +95,10 @@
         </a>
         <a
           *ngIf="isFreelancer"
-          routerLink="/my-projects"
+          routerLink="/projects/open"
           [class]="
             'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ' +
-            (isActive('/my-projects')
+            (isActive('/projects')
               ? 'bg-blue-50 text-blue-600'
               : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900')
           "
@@ -187,8 +187,9 @@
         </button>
         <div *ngIf="isLoggedIn" class="relative group">
           <div class="flex items-center gap-2">
-            <ng-container *ngIf="isClient">
+            <ng-container *ngIf="canShowNotifications">
               <button
+                (click)="toggleNotifications()"
                 class="relative p-2 rounded-full hover:bg-slate-100 transition-colors"
                 aria-label="Notifications"
               >
@@ -207,9 +208,56 @@
                   />
                 </svg>
                 <span
+                  *ngIf="hasUnreadNotifications"
                   class="absolute top-1 right-1 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"
                 ></span>
+                <span
+                  *ngIf="notificationCount > 0"
+                  class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-blue-600 text-white text-[10px] leading-5 text-center font-semibold"
+                >
+                  {{ notificationCount }}
+                </span>
               </button>
+
+              <div
+                *ngIf="isNotificationsOpen"
+                class="absolute right-0 top-12 w-96 max-h-[26rem] overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg p-3 z-50"
+              >
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-sm font-semibold text-slate-800">{{ notificationsTitle }}</h3>
+                  <button
+                    (click)="closeNotifications()"
+                    class="text-xs text-slate-500 hover:text-slate-700"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <div *ngIf="notifications.length === 0" class="text-sm text-slate-500 py-3">
+                  No notifications yet.
+                </div>
+
+                <div *ngFor="let notification of notifications" class="border border-slate-100 rounded-lg p-3 mb-2 last:mb-0">
+                  <p class="text-sm font-semibold text-slate-800">
+                    {{ notification.title || ('Notification' + (notification.offerId ? ' #' + notification.offerId : (notification.projectId ? ' #' + notification.projectId : ''))) }}
+                  </p>
+                  <p *ngIf="notification.projectTitle" class="text-sm text-slate-600 mt-1">
+                    Project: {{ notification.projectTitle }}
+                  </p>
+                  <p *ngIf="notification.clientName" class="text-sm text-slate-600">
+                    Client: {{ notification.clientName }}
+                  </p>
+                  <p *ngIf="notification.freelancerName" class="text-sm text-slate-600">
+                    Freelancer: {{ notification.freelancerName }}
+                  </p>
+                  <p *ngIf="notification.price != null" class="text-sm text-slate-700 font-medium">
+                    Price: {{ notification.price }} TND
+                  </p>
+                  <p *ngIf="notification.message" class="text-xs text-slate-500 mt-1">
+                    {{ notification.message }}
+                  </p>
+                </div>
+              </div>
             </ng-container>
             <button
               (click)="logout()"
@@ -314,7 +362,7 @@
         >
         <a
           *ngIf="isFreelancer"
-          routerLink="/my-projects"
+          routerLink="/projects/open"
           class="px-4 py-2 text-sm"
           >Projects</a
         >

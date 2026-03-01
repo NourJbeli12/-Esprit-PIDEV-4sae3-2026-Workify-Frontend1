@@ -1,4 +1,11 @@
-<div *ngIf="project" class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
+<div *ngIf="loading" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
+  <div class="text-center">
+    <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-blue-600 mx-auto"></div>
+    <p class="text-slate-600 mt-4">Loading project details...</p>
+  </div>
+</div>
+
+<div *ngIf="!loading && project" class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <!-- Back Button -->
     <button 
@@ -278,7 +285,7 @@
 </div>
 
 <!-- Not Found State -->
-<div *ngIf="!project" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
+<div *ngIf="!loading && !project" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
   <div class="text-center">
     <div class="bg-white rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-lg">
       <svg class="w-12 h-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -286,7 +293,7 @@
       </svg>
     </div>
     <h1 class="text-3xl font-bold text-slate-900 mb-3">Project Not Found</h1>
-    <p class="text-slate-600 mb-6">The project you're looking for doesn't exist or has been removed.</p>
+    <p class="text-slate-600 mb-6">{{ error || "The project you're looking for doesn't exist or has been removed." }}</p>
     <button 
       (click)="goBack()"
       class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-all shadow-md hover:shadow-lg"
