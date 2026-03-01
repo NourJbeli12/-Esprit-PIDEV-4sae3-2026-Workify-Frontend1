@@ -1,0 +1,243 @@
+/* ===== Base & Animations ===== */
+.dashboard-page {
+  min-height: calc(100vh - 128px);
+  animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* ===== Chart Area (Weekly Spending) ===== */
+.chart-wrap {
+  height: 280px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  position: relative;
+}
+
+.chart-grid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 220px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #e2e8f0 1px, transparent 1px) 0 0 /
+    100% 55px repeat-y;
+  border-radius: 0.75rem 0.75rem 0.25rem 0.25rem;
+}
+
+.bar-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  z-index: 1;
+  position: relative;
+}
+
+.bar-area {
+  width: 100%;
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  width: 100%;
+  max-width: 64px;
+  min-height: 4px;
+  border-radius: 0.75rem 0.75rem 0.25rem 0.25rem;
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+}
+
+/* Animated bar: grows from 0 to target height */
+.animated-bar {
+  animation: growBar 0.8s ease-out forwards;
+  transform-origin: bottom;
+}
+
+@keyframes growBar {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.bar-value {
+  font-size: 0.75rem;
+  color: #334155;
+}
+
+.bar-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* Tooltip on bar hover */
+.bar-col .tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  background: #1e293b;
+  color: white;
+  font-size: 0.65rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.25rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  z-index: 10;
+}
+
+.bar-col:hover .tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-8px);
+}
+
+/* ===== Category Progress Bars ===== */
+/* Predefined color classes (add more as needed) */
+.bg-emerald-500 {
+  background-color: #10b981;
+}
+.bg-blue-500 {
+  background-color: #3b82f6;
+}
+.bg-amber-500 {
+  background-color: #f59e0b;
+}
+.bg-purple-500 {
+  background-color: #8b5cf6;
+}
+.bg-rose-500 {
+  background-color: #f43f5e;
+}
+
+/* Progress bar animation on load */
+.h-full.rounded-full {
+  animation: widthGrow 0.8s ease-out;
+}
+
+@keyframes widthGrow {
+  from {
+    width: 0;
+  }
+}
+
+/* ===== Recent Hires ===== */
+.hire-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
+}
+
+.hire-row:hover {
+  background-color: #f8fafc;
+  transform: translateY(-1px);
+}
+
+.hire-name {
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.hire-role {
+  color: #64748b;
+  font-size: 0.75rem;
+  margin-top: 0.15rem;
+}
+
+.hire-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  transition: filter 0.2s;
+}
+
+.hire-badge:hover {
+  filter: brightness(0.95);
+}
+
+.status-active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-pending {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.status-review {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* ===== Budget Overview ===== */
+.bg-blue-500 {
+  background-color: #3b82f6;
+}
+
+/* ===== Accessibility & Miscellaneous ===== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Focus styles for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .chart-wrap {
+    gap: 0.25rem;
+  }
+  .bar {
+    max-width: 32px;
+  }
+}

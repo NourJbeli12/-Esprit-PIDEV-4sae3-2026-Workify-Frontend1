@@ -1,0 +1,55 @@
+<div class="space-y-6">
+    <h1 class="text-2xl font-bold text-slate-800">Dashboard</h1>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="flex justify-center items-center h-64">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div *ngIf="!isLoading && stats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Card 1: Total Users -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                    👥
+                </div>
+            </div>
+            <div class="text-3xl font-bold text-slate-900 mb-1">{{ stats.totalUsers }}</div>
+            <div class="text-sm text-slate-500">Total Users</div>
+        </div>
+
+        <!-- Card 2: Active Freelancers -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">
+                    👨‍💻
+                </div>
+            </div>
+            <div class="text-3xl font-bold text-slate-900 mb-1">{{ stats.activeFreelancers }}</div>
+            <div class="text-sm text-slate-500">Active Freelancers</div>
+        </div>
+
+        <!-- Card 3: Projects (Mocked) -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-lg bg-orange-50 flex items-center justify-center text-orange-600">
+                    💼
+                </div>
+            </div>
+            <div class="text-3xl font-bold text-slate-900 mb-1">{{ stats.projectsInProgress }}</div>
+            <div class="text-sm text-slate-500">Active Projects</div>
+        </div>
+
+        <!-- Card 4: Revenue (Mocked) -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-lg bg-green-50 flex items-center justify-center text-green-600">
+                    💰
+                </div>
+            </div>
+            <div class="text-3xl font-bold text-slate-900 mb-1">{{ stats.monthlyRevenue }}€</div>
+            <div class="text-sm text-slate-500">Monthly Revenue</div>
+        </div>
+    </div>
+</div>

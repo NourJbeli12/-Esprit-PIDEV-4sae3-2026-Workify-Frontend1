@@ -1,0 +1,194 @@
+<div class="h-screen bg-slate-900 flex overflow-hidden">
+    <!-- Left Sidebar (Course Content) -->
+    <div class="w-80 bg-slate-800 border-r border-slate-700 flex flex-col transition-all duration-300"
+        [class.w-0]="!sidebarVisible">
+        <div class="p-6 border-b border-slate-700 flex items-center justify-between">
+            <h2 class="text-white font-bold text-lg">Course Content</h2>
+            <button (click)="goBack()" class="text-slate-400 hover:text-white transition-colors">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scrollbar">
+            <div *ngFor="let chapter of chapters; let i = index" class="border-b border-slate-700/50">
+                <!-- Chapter Header -->
+                <button (click)="toggleChapter(chapter.id!)"
+                    class="w-full px-6 py-4 flex items-center justify-between hover:bg-slate-750 transition-colors">
+                    <div class="text-left">
+                        <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Chapter {{i + 1}}</p>
+                        <h3 class="text-slate-200 font-semibold">{{chapter.title}}</h3>
+                    </div>
+                    <svg class="h-4 w-4 text-slate-500 transition-transform"
+                        [class.rotate-180]="isChapterOpen(chapter.id!)" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+
+                <!-- Lessons in Chapter -->
+                <div *ngIf="isChapterOpen(chapter.id!)" class="bg-slate-850/30 animate-slide-down">
+                    <button *ngFor="let lesson of chapterLessons[chapter.id!]" (click)="selectLesson(lesson)"
+                        class="w-full px-6 py-4 flex items-center space-x-3 hover:bg-slate-700 transition-colors border-l-4 border-transparent"
+                        [class.border-indigo-500]="currentLesson?.id === lesson.id"
+                        [class.bg-slate-700]="currentLesson?.id === lesson.id">
+                        <div class="flex-shrink-0">
+                            <div *ngIf="isLessonCompleted(lesson.id!)"
+                                class="h-5 w-5 bg-green-500 text-white rounded-full flex items-center justify-center">
+                                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                            </div>
+                            <div *ngIf="!isLessonCompleted(lesson.id!)"
+                                class="h-5 w-5 border-2 border-slate-600 rounded-full"></div>
+                        </div>
+                        <div class="text-left overflow-hidden">
+                            <p class="text-sm font-medium truncate" [class.text-white]="currentLesson?.id === lesson.id"
+                                [class.text-slate-400]="currentLesson?.id !== lesson.id">
+                                {{lesson.title}}
+                            </p>
+                            <div class="flex items-center space-x-2 mt-1">
+                                <svg *ngIf="lesson.videoUrl" class="h-3 w-3 text-slate-500" fill="currentColor"
+                                    viewBox="0 0 20 20">
+                                    <path
+                                        d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
+                                </svg>
+                                <span class="text-[10px] text-slate-600 font-bold uppercase">{{lesson.videoUrl ? 'Video'
+                                    : 'Reading'}}</span>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col h-full bg-slate-900 overflow-hidden relative">
+        <!-- Header/Nav -->
+        <div
+            class="h-16 bg-slate-800/50 backdrop-blur-md border-b border-white/5 flex items-center justify-between px-6 z-10 transition-all">
+            <div class="flex items-center space-x-4">
+                <button (click)="sidebarVisible = !sidebarVisible"
+                    class="p-2 hover:bg-white/5 rounded-lg text-slate-400 hover:text-white transition-all">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <span class="text-slate-200 font-bold hidden md:block">{{formation?.title}}</span>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <!-- Quick Completion Action in Header -->
+                <button *ngIf="currentLesson" (click)="markComplete()" [disabled]="isLessonCompleted(currentLesson.id!)"
+                    class="hidden lg:flex items-center space-x-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95 shadow-md"
+                    [class.bg-green-500]="isLessonCompleted(currentLesson.id!)"
+                    [class.text-white]="isLessonCompleted(currentLesson.id!)"
+                    [class.bg-[#00C3A5]]="!isLessonCompleted(currentLesson.id!)"
+                    [class.text-white]="!isLessonCompleted(currentLesson.id!)"
+                    [class.opacity-80]="isLessonCompleted(currentLesson.id!)">
+                    <svg *ngIf="isLessonCompleted(currentLesson.id!)" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>{{ isLessonCompleted(currentLesson.id!) ? 'Lesson Finished' : 'Mark Done' }}</span>
+                </button>
+
+                <div class="hidden sm:flex flex-col items-end">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Your Progress</span>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-32 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-500 transition-all duration-1000"
+                                [style.width.%]="progressPercentage"></div>
+                        </div>
+                        <span class="text-sm font-bold text-white">{{progressPercentage}}%</span>
+                    </div>
+                </div>
+                <button (click)="goBack()"
+                    class="px-4 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-all text-sm font-bold border border-white/10">
+                    Exit Player
+                </button>
+            </div>
+        </div>
+
+        <!-- Lesson Content -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-6 md:p-12">
+            <div *ngIf="currentLesson" class="max-w-4xl mx-auto animate-fade-in">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-8">{{currentLesson.title}}</h1>
+
+                <!-- Video Player Shell -->
+                <div *ngIf="currentLesson.videoUrl"
+                    class="aspect-video bg-black rounded-3xl overflow-hidden shadow-2xl mb-12 group relative">
+                    <!-- This would be an iframe or video tag -->
+                    <iframe class="w-full h-full" [src]="videoUrlSafe" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <!-- Text Content -->
+                <div
+                    class="prose prose-invert prose-indigo max-w-none text-slate-300 leading-relaxed text-lg font-medium whitespace-pre-wrap mb-12">
+                    {{currentLesson.content}}
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row items-center justify-between py-12 border-t border-white/5 gap-6">
+                    <button (click)="previousLesson()" [disabled]="!hasPreviousLesson()"
+                        class="flex items-center space-x-2 text-slate-400 hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed group">
+                        <svg class="h-5 w-5 transform group-hover:-translate-x-1 transition-transform" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span class="font-bold">Previous</span>
+                    </button>
+
+                    <button (click)="markComplete()" [disabled]="isLessonCompleted(currentLesson.id!)"
+                        class="h-16 px-8 rounded-2xl font-bold text-lg shadow-xl transition-all active:scale-95 flex items-center justify-center gap-4 border-2 min-w-[240px] text-white"
+                        [style.background-color]="isLessonCompleted(currentLesson.id!) ? '#22c55e' : '#00C3A5'"
+                        [style.border-color]="isLessonCompleted(currentLesson.id!) ? '#4ade80' : 'rgba(255,255,255,0.2)'">
+
+                        <svg *ngIf="isLessonCompleted(currentLesson.id!)" class="h-6 w-6" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                        </svg>
+
+                        <div class="flex flex-col items-center text-white">
+                            <span class="text-[10px] opacity-70 uppercase tracking-[0.2em] mb-0.5 text-white">
+                                {{ isLessonCompleted(currentLesson.id!) ? 'Tutorial Finished' : 'Course Progress' }}
+                            </span>
+                            <span class="whitespace-nowrap text-white">
+                                {{ isLessonCompleted(currentLesson.id!) ? 'Lesson Completed' : 'Mark as Done' }}
+                            </span>
+                        </div>
+                    </button>
+
+                    <button (click)="nextLesson()" [disabled]="!hasNextLesson()"
+                        class="flex items-center space-x-2 text-slate-400 hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed group">
+                        <span class="font-bold">Next</span>
+                        <svg class="h-5 w-5 transform group-hover:translate-x-1 transition-transform" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- No Lesson Selected / Empty State -->
+            <div *ngIf="!currentLesson && !loading"
+                class="h-full flex flex-col items-center justify-center text-center">
+                <div class="p-8 bg-slate-800 rounded-full mb-6">
+                    <svg class="h-16 w-16 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5S19.832 5.477 21 6.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Welcome to {{formation?.title}}</h2>
+                <p class="text-slate-400 max-w-md">Select a lesson from the sidebar to start your learning journey.</p>
+            </div>
+        </div>
+    </div>
+</div>

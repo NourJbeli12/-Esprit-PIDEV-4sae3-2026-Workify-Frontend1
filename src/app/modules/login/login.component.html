@@ -1,0 +1,185 @@
+<div class="login-wrapper">
+  <!-- Background Decorative Blobs -->
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-top"></div>
+    <div class="blob blob-bottom"></div>
+  </div>
+
+  <!-- Subtle background image (visual, non-interactive) -->
+  <div class="background-image" aria-hidden="true"></div>
+
+  <!-- Main Card -->
+  <div class="card-container">
+    <div class="card">
+      <!-- Logo & Header -->
+      <div class="card-header">
+        <div class="logo">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#fff"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M8 12l2 2 4-4" />
+          </svg>
+        </div>
+        <h1 class="card-title">Welcome Back!</h1>
+        <p class="card-subtitle">Sign in to your Workify account</p>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div class="loading-overlay" [class.visible]="loading">
+        <div class="loading-card">
+          <div class="loading-spinner"></div>
+          <p class="loading-title">Signing in…</p>
+          <p class="loading-subtitle">Please wait a moment</p>
+        </div>
+      </div>
+
+      <form (ngSubmit)="signIn()">
+        <!-- Error Alert -->
+        <div class="error-alert" [class.visible]="errorMessage">
+          <svg
+            class="error-icon"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <!-- Email -->
+        <div class="field-group">
+          <label class="field-label">Email Address</label>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              [(ngModel)]="credentials.email"
+              name="email"
+              class="field-input"
+              placeholder="name@example.com"
+              required
+            />
+            <span class="input-icon">
+              <svg
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field-group">
+          <label class="field-label">Password</label>
+          <div class="input-wrapper">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="credentials.password"
+              name="password"
+              class="field-input field-input--padded"
+              placeholder="••••••••"
+              required
+            />
+            <button
+              type="button"
+              class="toggle-password"
+              (click)="showPassword = !showPassword"
+            >
+              <!-- Eye open -->
+              <svg
+                *ngIf="!showPassword"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                />
+              </svg>
+              <!-- Eye closed -->
+              <svg
+                *ngIf="showPassword"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 014.132-5.411m0 0L21 21m-2.102-2.102L12 12m2.828-2.828A3 3 0 1111.172 14.828"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember me & Forgot password -->
+        <div class="form-row">
+          <label class="remember-label">
+            <input
+              type="checkbox"
+              name="rememberMe"
+              class="remember-checkbox"
+            />
+            Remember me
+          </label>
+          <a routerLink="/auth/forgot-password" class="forgot-link"
+            >Forgot password?</a
+          >
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="submit-btn" [disabled]="loading">
+          <span class="btn-spinner" [class.visible]="loading"></span>
+          {{ loading ? "Signing in..." : "Sign In" }}
+        </button>
+      </form>
+
+      <!-- Sign up -->
+      <div class="card-footer">
+        <p>
+          Don't have an account?
+          <a routerLink="/auth/register" class="signup-link">Create account</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

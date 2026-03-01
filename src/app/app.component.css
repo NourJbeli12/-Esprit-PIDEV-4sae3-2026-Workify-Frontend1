@@ -1,0 +1,32 @@
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: linear-gradient(to right, #07b874, #09d488);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 10px 25px rgba(9, 212, 136, 0.25);
+  transition:
+    box-shadow 0.2s,
+    transform 0.1s;
+}
+
+.back-btn:hover {
+  box-shadow: 0 10px 30px rgba(9, 212, 136, 0.35);
+  background: linear-gradient(to right, #06a567, #07c97e);
+}
+
+.back-btn:active {
+  transform: scale(0.98);
+}
+
+.back-btn__icon {
+  width: 1rem;
+  height: 1rem;
+}

@@ -1,0 +1,30 @@
+<div class="min-h-screen bg-slate-50">
+  <a
+    routerLink="/"
+    class="absolute top-4 left-4 z-50 inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#0f766e] to-[#0d9488] text-sm font-bold text-white rounded-2xl shadow-lg shadow-[rgba(13,148,136,0.25)] hover:shadow-[rgba(13,148,136,0.35)] hover:from-[#0d6b63] hover:to-[#0f766e] transition-all active:scale-[0.98]"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="h-4 w-4"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M15 19l-7-7 7-7"
+      />
+    </svg>
+    Go back
+  </a>
+
+  <app-header *ngIf="!isLoginPage"></app-header>
+
+  <main>
+    <router-outlet></router-outlet>
+  </main>
+
+  <app-footer *ngIf="showFooter && !isLoginPage"></app-footer>
+</div>

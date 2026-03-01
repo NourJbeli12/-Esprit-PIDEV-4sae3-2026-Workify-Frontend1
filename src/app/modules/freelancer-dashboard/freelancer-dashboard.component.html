@@ -1,0 +1,208 @@
+<section
+  class="dashboard-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"
+>
+  <!-- Header with subtle animation -->
+  <header class="animate-fade-in">
+    <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
+      Freelancer Dashboard
+    </h1>
+    <p class="mt-2 text-slate-600">
+      Monitor your contracts, earnings, proposals, and weekly productivity.
+    </p>
+  </header>
+
+  <!-- KPI Cards (improved spacing, icons, hover effect) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <article
+      *ngFor="let item of kpis; trackBy: trackByLabel"
+      class="kpi-card bg-white rounded-xl border border-slate-200 p-6 shadow-md hover:shadow-lg transition-all duration-200"
+    >
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-sm text-slate-500">{{ item.label }}</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">{{ item.value }}</p>
+        </div>
+        <!-- Icon placeholder – replace with your preferred icon set -->
+        <span class="p-2 rounded-lg bg-slate-100 text-slate-600">
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
+        </span>
+      </div>
+      <p class="mt-3 text-xs font-medium text-emerald-600 flex items-center">
+        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fill-rule="evenodd"
+            d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z"
+            clip-rule="evenodd"
+          ></path>
+        </svg>
+        {{ item.change }}
+      </p>
+    </article>
+  </div>
+
+  <!-- Monthly Earnings + Skill Demand (2/3 + 1/3) -->
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <!-- Bar Chart Card (animated bars) -->
+    <article
+      class="xl:col-span-2 bg-white rounded-xl border border-slate-200 p-6 shadow-md"
+    >
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-slate-900">Monthly Earnings</h2>
+        <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full"
+          >Last 4 months</span
+        >
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-grid" aria-hidden="true"></div>
+        <ng-container
+          *ngFor="let point of monthlyEarnings; trackBy: trackByMonth"
+        >
+          <div class="bar-col">
+            <div class="bar-area">
+              <div
+                class="bar animated-bar"
+                [style.height.%]="getBarHeight(point.amount)"
+                role="presentation"
+              ></div>
+            </div>
+            <p class="bar-value">${{ point.amount | number }}</p>
+            <p class="bar-label">{{ point.month }}</p>
+          </div>
+        </ng-container>
+      </div>
+    </article>
+
+    <!-- Skill Demand Card (animated progress bars) -->
+    <article class="bg-white rounded-xl border border-slate-200 p-6 shadow-md">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Skill Demand</h2>
+      <div class="space-y-4">
+        <div
+          *ngFor="let item of skillDemand; trackBy: trackBySkill; let i = index"
+          class="space-y-1 group"
+        >
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-700">{{ item.skill }}</span>
+            <span class="font-semibold text-slate-900">{{ item.demand }}%</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              class="h-full rounded-full transition-all duration-700 ease-out group-hover:scale-105 origin-left"
+              [ngClass]="getSkillBarClass(i)"
+              [style.width.%]="item.demand"
+              role="progressbar"
+              [attr.aria-valuenow]="item.demand"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Bottom row: Recent Proposals + Weekly Activity -->
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <!-- Proposals Card (hover effect on items) -->
+    <article class="bg-white rounded-xl border border-slate-200 p-6 shadow-md">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-slate-900">Recent Proposals</h2>
+        <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full"
+          >Latest activity</span
+        >
+      </div>
+
+      <div class="space-y-3">
+        <div
+          *ngFor="let proposal of recentProposals; trackBy: trackByProposal"
+          class="proposal-row group hover:bg-slate-50 transition-colors duration-150"
+        >
+          <div>
+            <p class="proposal-title">{{ proposal.title }}</p>
+            <p class="proposal-sub">{{ proposal.budget }}</p>
+          </div>
+          <span
+            class="proposal-badge"
+            [ngClass]="'status-' + proposal.statusClass"
+            >{{ proposal.status }}</span
+          >
+        </div>
+      </div>
+    </article>
+
+    <!-- Weekly Activity & Revenue Card (animated bars) -->
+    <article class="bg-white rounded-xl border border-slate-200 p-6 shadow-md">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-slate-900">
+          Weekly Activity & Revenue
+        </h2>
+        <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full"
+          >Current month</span
+        >
+      </div>
+
+      <!-- Activity bars with tooltip on hover -->
+      <div class="activity-grid mb-5">
+        <div
+          *ngFor="let day of weekActivity; trackBy: trackByDay"
+          class="activity-cell group"
+        >
+          <div
+            class="activity-bar transition-all duration-300 group-hover:scale-y-110 origin-bottom"
+            [style.opacity]="0.2 + (day.hrs / maxActivity) * 0.8"
+            role="presentation"
+          ></div>
+          <p class="activity-day">{{ day.label }}</p>
+          <p class="activity-hours font-semibold">{{ day.hrs }}h</p>
+          <!-- Simple tooltip -->
+          <span class="tooltip">{{ day.hrs }} hours</span>
+        </div>
+      </div>
+
+      <!-- Revenue split with animated bars -->
+      <div class="space-y-3">
+        <div *ngFor="let revenue of revenueSplit" class="space-y-1">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-700">{{ revenue.type }}</span>
+            <span class="font-semibold text-slate-900"
+              >${{ revenue.amount }}</span
+            >
+          </div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              class="h-full rounded-full transition-all duration-700 ease-out"
+              [ngClass]="revenue.colorClass"
+              [style.width.%]="getRevenuePercent(revenue.amount)"
+              role="progressbar"
+              [attr.aria-valuenow]="getRevenuePercent(revenue.amount)"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
+          </div>
+        </div>
+        <div
+          class="pt-3 border-t border-slate-200 flex items-center justify-between"
+        >
+          <span class="text-sm font-semibold text-slate-700"
+            >Total Revenue</span
+          >
+          <span class="text-lg font-bold text-slate-900"
+            >${{ totalRevenue }}</span
+          >
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

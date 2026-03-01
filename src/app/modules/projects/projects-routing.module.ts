@@ -1,0 +1,26 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { BrowseProjectsComponent } from './components/browse-projects/browse-projects.component';
+import { ProjectDetailsComponent } from './components/project-details/project-details.component';
+import { OpenProjectsComponent } from './open-projects/open-projects.component';
+
+const routes: Routes = [
+  {
+    path: '',
+    component: OpenProjectsComponent,
+  },
+  {
+    path: 'open',
+    component: OpenProjectsComponent,
+  },
+  {
+    path: ':id',
+    component: ProjectDetailsComponent,
+  },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule],
+})
+export class ProjectsRoutingModule {}

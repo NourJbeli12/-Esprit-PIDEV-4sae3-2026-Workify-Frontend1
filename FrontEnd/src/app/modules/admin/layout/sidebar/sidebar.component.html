@@ -1,0 +1,30 @@
+<div class="h-full flex flex-col">
+    <div class="h-16 flex items-center justify-center border-b border-slate-100">
+        <span class="text-xl font-bold text-primary-600">Workify Admin</span>
+    </div>
+    <nav class="flex-1 overflow-y-auto py-4">
+        <ul class="space-y-1 px-2">
+            <li>
+                <a routerLink="/admin/dashboard" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-colors">
+                    <span>📊</span>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a routerLink="/admin/users" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-colors">
+                    <span>👥</span>
+                    <span class="font-medium">Users</span>
+                </a>
+            </li>
+            <li>
+                <a routerLink="/admin/formations" routerLinkActive="bg-primary-50 text-primary-600"
+                    class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-colors">
+                    <span>🎓</span>
+                    <span class="font-medium">Formations</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
