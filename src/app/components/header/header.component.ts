@@ -12,16 +12,23 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./header.component.css'],
 })
 export class HeaderComponent implements OnInit, OnDestroy {
+
   mobileMenuOpen = false;
-  currentPath = '';
+  currentPath    = '';
   currentRole: UserRole | null = null;
-  notifications: OfferNotification[] = [];
-  isNotificationsOpen = false;
-  hasUnreadNotifications = false;
+
+  // ── Notifications ──────────────────────────────────────
+  notifications: OfferNotification[]  = [];
+  isNotificationsOpen                 = false;
+  hasUnreadNotifications              = false;
+  notificationCount                   = 0;
+  logoutLoading                       = false;
 
   private readonly notificationClientId = 1;
-  private roleSubscription?: Subscription;
+  private roleSubscription?:        Subscription;
   private notificationSubscription?: Subscription;
+  private allNotifSubscription?:    Subscription;
+  private unreadSubscription?:      Subscription;
 
   constructor(
     private router: Router,
@@ -30,61 +37,53 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    // Track current route
     this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((event: any) => {
-        this.currentPath = event.url;
-        this.mobileMenuOpen = false; // Close mobile menu on route change
+      .pipe(filter((e) => e instanceof NavigationEnd))
+      .subscribe((e: any) => {
+        this.currentPath   = e.url;
+        this.mobileMenuOpen = false;
       });
 
-    // Set initial path
     this.currentPath = this.router.url;
 
     this.roleSubscription = this.authService.role$.subscribe((role) => {
       this.currentRole = role;
       this.handleRoleChange(role);
     });
+
+    // ── Abonnement à la liste persistée ──────────────────
+    this.allNotifSubscription =
+      this.notificationWebsocketService.allNotifications$.subscribe((list) => {
+        this.notifications = list;
+      });
+
+    // ── Abonnement au compteur non lus ───────────────────
+    this.unreadSubscription =
+      this.notificationWebsocketService.unreadCount$.subscribe((count) => {
+        this.notificationCount      = count;
+        this.hasUnreadNotifications = count > 0;
+      });
   }
 
   ngOnDestroy(): void {
     this.roleSubscription?.unsubscribe();
     this.notificationSubscription?.unsubscribe();
+    this.allNotifSubscription?.unsubscribe();
+    this.unreadSubscription?.unsubscribe();
     this.notificationWebsocketService.disconnect();
   }
 
+  // ── UI ─────────────────────────────────────────────────
+
   toggleMobileMenu(): void {
     this.mobileMenuOpen = !this.mobileMenuOpen;
-  }
-
-  get isLoggedIn(): boolean {
-    return this.authService.isLoggedIn();
-  }
-
-  get isFreelancer(): boolean {
-    return this.currentRole === 'freelancer';
-  }
-
-  get isClient(): boolean {
-    return this.currentRole === 'client';
-  }
-
-  get canShowNotifications(): boolean {
-    return this.isClient || this.isFreelancer;
-  }
-
-  get notificationsTitle(): string {
-    return this.isFreelancer ? 'Project Notifications' : 'Offer Notifications';
-  }
-
-  get notificationCount(): number {
-    return this.notifications.length;
   }
 
   toggleNotifications(): void {
     this.isNotificationsOpen = !this.isNotificationsOpen;
     if (this.isNotificationsOpen) {
       this.hasUnreadNotifications = false;
+      this.notificationWebsocketService.markAllAsRead();
     }
   }
 
@@ -92,7 +91,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isNotificationsOpen = false;
   }
 
-  logoutLoading = false;
+  clearNotifications(): void {
+    this.notificationWebsocketService.clearAll();
+    this.isNotificationsOpen = false;
+  }
+
   logout(): void {
     this.logoutLoading = true;
     this.authService.logout().then(() => {
@@ -101,51 +104,32 @@ export class HeaderComponent implements OnInit, OnDestroy {
     });
   }
 
+  // ── Getters ────────────────────────────────────────────
+
+  get isLoggedIn(): boolean       { return this.authService.isLoggedIn(); }
+  get isFreelancer(): boolean     { return this.currentRole === 'freelancer'; }
+  get isClient(): boolean         { return this.currentRole === 'client'; }
+  get canShowNotifications(): boolean { return this.isClient || this.isFreelancer; }
+  get notificationsTitle(): string {
+    return this.isFreelancer ? 'Project Notifications' : 'Offer Notifications';
+  }
+
   isActive(path: string): boolean {
-    // Exact match for home
-    if (path === '/' && this.currentPath === '/') {
-      return true;
-    }
-
-    // For subscription, check exact match
-    if (path === '/freelancers/subscription') {
-      return this.currentPath === '/freelancers/subscription';
-    }
-
-    // For freelancers, exclude subscription route
-    if (path === '/freelancers') {
-      return (
-        this.currentPath.startsWith('/freelancers') &&
-        !this.currentPath.includes('/subscription')
-      );
-    }
-
-    // For my-projects
-    if (path === '/my-projects') {
-      return this.currentPath.startsWith('/my-projects');
-    }
-
-    // For my-offers
-    if (path === '/my-offers') {
-      return this.currentPath.startsWith('/my-offers');
-    }
-
-    if (path === '/login') {
-      return this.currentPath.startsWith('/login');
-    }
-
-    // For other routes, check if current path starts with the route
-    if (path !== '/') {
-      return this.currentPath.startsWith(path);
-    }
-
+    if (path === '/' && this.currentPath === '/') return true;
+    if (path === '/freelancers/subscription') return this.currentPath === '/freelancers/subscription';
+    if (path === '/freelancers') return this.currentPath.startsWith('/freelancers') && !this.currentPath.includes('/subscription');
+    if (path === '/my-projects') return this.currentPath.startsWith('/my-projects');
+    if (path === '/my-offers')   return this.currentPath.startsWith('/my-offers');
+    if (path === '/login')       return this.currentPath.startsWith('/login');
+    if (path !== '/')            return this.currentPath.startsWith(path);
     return false;
   }
+
+  // ── WebSocket ──────────────────────────────────────────
 
   private handleRoleChange(role: UserRole | null): void {
     if (role !== 'client' && role !== 'freelancer') {
       this.closeNotifications();
-      this.notifications = [];
       this.hasUnreadNotifications = false;
       this.notificationSubscription?.unsubscribe();
       this.notificationSubscription = undefined;
@@ -154,23 +138,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
 
     if (!this.notificationSubscription) {
+      // Abonnement temps réel pour ouvrir le panel automatiquement
       this.notificationSubscription =
-        this.notificationWebsocketService.notifications$.subscribe(
-          (notification) => {
-            this.notifications = [notification, ...this.notifications].slice(0, 20);
-            this.hasUnreadNotifications = true;
-            this.isNotificationsOpen = true;
-          },
-        );
+        this.notificationWebsocketService.notifications$.subscribe(() => {
+          this.isNotificationsOpen = true;
+        });
     }
 
     if (role === 'client') {
       this.notificationWebsocketService.connectToClientNotifications(
         this.notificationClientId,
       );
-      return;
+    } else {
+      this.notificationWebsocketService.connectToFreelancerNotifications();
     }
-
-    this.notificationWebsocketService.connectToFreelancerNotifications();
   }
 }

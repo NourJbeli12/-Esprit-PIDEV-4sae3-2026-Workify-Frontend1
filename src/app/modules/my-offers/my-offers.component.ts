@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { OffersService, CreateOfferRequest } from '../../services/offers.service';
 import { ContractService } from '../../services/contract.service';
+import { ReviewService } from '../../services/Review.service';
 import { MyOffer, OfferStatus } from '../../models/my-offer.model';
 import { AuthService } from '../../services/auth.service';
 import { ApiProject } from '../../models/my-project.model';
@@ -39,7 +40,7 @@ export class MyOffersComponent implements OnInit {
 
   // Freelancer create-offer popup
   isCreateModalOpen = false;
-  isCreatingOffer = false;
+  isCreatingOffer   = false;
   createOfferError: string | null = null;
   availableProjects: ApiProject[] = [];
   selectedProjectId: number | null = null;
@@ -49,17 +50,37 @@ export class MyOffersComponent implements OnInit {
     description: '',
   };
 
-  private readonly staticFreelancerId = 1;
+  // ══════════════════════════════════════════════════
+  // ⭐ REVIEW
+  // ══════════════════════════════════════════════════
+  reviewOfferId: number | null   = null;   // offre en cours d'évaluation
+  reviewRating  = 0;                        // étoiles sélectionnées (1-5)
+  reviewHover   = 0;                        // étoile survolée
+  reviewComment = '';                       // commentaire
+  isSubmittingReview = false;
+  reviewSuccess: number | null = null;      // id offre évaluée avec succès
+
+  // Réponse freelancer
+  replyOfferId: number | null = null;
+  replyText    = '';
+  isSubmittingReply = false;
+
+  private readonly staticFreelancerId = 40;
 
   constructor(
-    private offersService: OffersService,
-    private contractService: ContractService,
-    private authService: AuthService,
+    private offersService:    OffersService,
+    private contractService:  ContractService,
+    private reviewService:    ReviewService,
+    private authService:      AuthService,
     private myProjectsService: MyProjectsService,
   ) {}
 
   get isClient(): boolean {
     return this.authService.getCurrentRole() === 'client';
+  }
+
+  get isFreelancer(): boolean {
+    return this.authService.getCurrentRole() === 'freelancer';
   }
 
   ngOnInit(): void {
@@ -91,8 +112,8 @@ export class MyOffersComponent implements OnInit {
 
   // ── Stats ───────────────────────────────────────────────
   calculateStatistics(): void {
-    this.activeOffers    = this.offers.length;
-    this.totalEarnings   = this.offers.reduce((sum, o) => sum + (o.price ?? 0), 0);
+    this.activeOffers     = this.offers.length;
+    this.totalEarnings    = this.offers.reduce((sum, o) => sum + (o.price ?? 0), 0);
     this.pendingProposals = this.offers.filter(o => o.status === OfferStatus.PENDING).length;
   }
 
@@ -132,10 +153,9 @@ export class MyOffersComponent implements OnInit {
     this.applyFilters();
   }
 
-  // ── Modal ────────────────────────────────────────────────
+  // ── Modal Accept/Reject ──────────────────────────────────
   acceptOffer(id?: number): void {
-    if (!this.isClient) return;
-    if (!id) return;
+    if (!this.isClient || !id) return;
     const offer = this.offers.find(o => o.id === id);
     if (!offer) return;
     this.selectedOffer = offer;
@@ -144,8 +164,7 @@ export class MyOffersComponent implements OnInit {
   }
 
   rejectOffer(id?: number): void {
-    if (!this.isClient) return;
-    if (!id) return;
+    if (!this.isClient || !id) return;
     const offer = this.offers.find(o => o.id === id);
     if (!offer) return;
     this.selectedOffer = offer;
@@ -161,12 +180,11 @@ export class MyOffersComponent implements OnInit {
   }
 
   confirmAction(): void {
-    if (!this.isClient) return;
-    if (!this.selectedOffer || !this.modalAction) return;
+    if (!this.isClient || !this.selectedOffer || !this.modalAction) return;
     this.isConfirming = true;
 
-    const acceptedOffer  = this.selectedOffer;
-    const wasAccepting   = this.modalAction === 'accept';
+    const acceptedOffer = this.selectedOffer;
+    const wasAccepting  = this.modalAction === 'accept';
 
     const request$ = wasAccepting
       ? this.offersService.acceptOffer(this.selectedOffer.id!)
@@ -176,15 +194,10 @@ export class MyOffersComponent implements OnInit {
       next: (updatedOffer) => {
         const index = this.offers.findIndex(o => o.id === updatedOffer.id);
         if (index > -1) this.offers[index] = updatedOffer;
-
         this.applyFilters();
         this.calculateStatistics();
         this.closeModal();
-
-        // Génération automatique du contrat PDF après acceptation
-        if (wasAccepting) {
-          this.generateContractForOffer(acceptedOffer);
-        }
+        if (wasAccepting) this.generateContractForOffer(acceptedOffer);
       },
       error: (err) => {
         console.error('Error updating offer:', err);
@@ -193,97 +206,148 @@ export class MyOffersComponent implements OnInit {
     });
   }
 
+  // ══════════════════════════════════════════════════
+  // ⭐ REVIEW METHODS
+  // ══════════════════════════════════════════════════
+
+  openReviewForm(offerId: number): void {
+    this.reviewOfferId  = offerId;
+    this.reviewRating   = 0;
+    this.reviewHover    = 0;
+    this.reviewComment  = '';
+  }
+
+  closeReviewForm(): void {
+    this.reviewOfferId = null;
+    this.reviewRating  = 0;
+    this.reviewHover   = 0;
+    this.reviewComment = '';
+  }
+
+  setRating(star: number): void {
+    this.reviewRating = star;
+  }
+
+  submitReview(offerId: number): void {
+    if (this.reviewRating === 0) return;
+    this.isSubmittingReview = true;
+
+    this.reviewService.submitReview(offerId, {
+      rating:  this.reviewRating,
+      comment: this.reviewComment,
+    }).subscribe({
+      next: (updatedOffer) => {
+        // Met à jour l'offre localement
+        const index = this.offers.findIndex(o => o.id === offerId);
+        if (index > -1) this.offers[index] = { ...this.offers[index], ...updatedOffer };
+        this.applyFilters();
+
+        this.isSubmittingReview = false;
+        this.reviewSuccess      = offerId;
+        this.closeReviewForm();
+        setTimeout(() => { this.reviewSuccess = null; }, 4000);
+      },
+      error: (err) => {
+        console.error('Error submitting review:', err);
+        this.isSubmittingReview = false;
+      }
+    });
+  }
+
+  // Réponse freelancer
+  openReplyForm(offerId: number): void {
+    this.replyOfferId = offerId;
+    this.replyText    = '';
+  }
+
+  closeReplyForm(): void {
+    this.replyOfferId = null;
+    this.replyText    = '';
+  }
+
+  submitReply(offerId: number): void {
+    if (!this.replyText.trim()) return;
+    this.isSubmittingReply = true;
+
+    this.reviewService.submitReply(offerId, { reply: this.replyText }).subscribe({
+      next: (updatedOffer) => {
+        const index = this.offers.findIndex(o => o.id === offerId);
+        if (index > -1) this.offers[index] = { ...this.offers[index], ...updatedOffer };
+        this.applyFilters();
+        this.isSubmittingReply = false;
+        this.closeReplyForm();
+      },
+      error: (err) => {
+        console.error('Error submitting reply:', err);
+        this.isSubmittingReply = false;
+      }
+    });
+  }
+
+  getStars(rating: number): number[] {
+    return [1, 2, 3, 4, 5];
+  }
+
+  // ── Create Offer (Freelancer) ────────────────────────────
   openCreateModal(): void {
     if (this.isClient) return;
-    this.createOfferError = null;
+    this.createOfferError  = null;
     this.isCreateModalOpen = true;
   }
 
   closeCreateModal(): void {
     this.isCreateModalOpen = false;
-    this.isCreatingOffer = false;
-    this.createOfferError = null;
-    this.newOfferPayload = {
-      price: 0,
-      deliveryTime: '7 days',
-      description: '',
-    };
+    this.isCreatingOffer   = false;
+    this.createOfferError  = null;
+    this.newOfferPayload   = { price: 0, deliveryTime: '7 days', description: '' };
   }
 
   submitCreateOffer(): void {
     if (this.isClient) return;
+    if (!this.selectedProjectId) { this.createOfferError = 'Please select a project.'; return; }
+    if (!this.newOfferPayload.price || this.newOfferPayload.price <= 0) { this.createOfferError = 'Please enter a valid price.'; return; }
+    if (!this.newOfferPayload.deliveryTime.trim()) { this.createOfferError = 'Please provide delivery time.'; return; }
+    if (!this.newOfferPayload.description.trim()) { this.createOfferError = 'Please provide a description.'; return; }
 
-    if (!this.selectedProjectId) {
-      this.createOfferError = 'Please select a project.';
-      return;
-    }
+    this.createOfferError  = null;
+    this.isCreatingOffer   = true;
 
-    if (!this.newOfferPayload.price || this.newOfferPayload.price <= 0) {
-      this.createOfferError = 'Please enter a valid price.';
-      return;
-    }
-
-    if (!this.newOfferPayload.deliveryTime.trim()) {
-      this.createOfferError = 'Please provide delivery time.';
-      return;
-    }
-
-    if (!this.newOfferPayload.description.trim()) {
-      this.createOfferError = 'Please provide a description.';
-      return;
-    }
-
-    this.createOfferError = null;
-    this.isCreatingOffer = true;
-
-    this.offersService
-      .createOfferForProject(
-        this.selectedProjectId,
-        this.staticFreelancerId,
-        {
-          price: this.newOfferPayload.price,
-          deliveryTime: this.newOfferPayload.deliveryTime.trim(),
-          description: this.newOfferPayload.description.trim(),
-        },
-      )
-      .subscribe({
-        next: () => {
-          this.closeCreateModal();
-          this.loadOffers();
-        },
-        error: (err) => {
-          console.error('Error creating offer:', err);
-          this.createOfferError = 'Failed to create offer. Please try again.';
-          this.isCreatingOffer = false;
-        },
-      });
+    this.offersService.createOfferForProject(
+      this.selectedProjectId,
+      this.staticFreelancerId,
+      {
+        price:        this.newOfferPayload.price,
+        deliveryTime: this.newOfferPayload.deliveryTime.trim(),
+        description:  this.newOfferPayload.description.trim(),
+      },
+    ).subscribe({
+      next: () => { this.closeCreateModal(); this.loadOffers(); },
+      error: (err) => {
+        console.error('Error creating offer:', err);
+        this.createOfferError = 'Failed to create offer. Please try again.';
+        this.isCreatingOffer  = false;
+      },
+    });
   }
 
   private loadAvailableProjects(): void {
     this.myProjectsService.getAllProjects().subscribe({
       next: (projects) => {
-        this.availableProjects = (projects || []).filter(
-          (project) => project?.id != null,
-        );
+        this.availableProjects = (projects || []).filter(p => p?.id != null);
         this.selectedProjectId = this.availableProjects[0]?.id ?? null;
       },
-      error: (err) => {
-        console.error('Error loading projects for offer creation:', err);
-        this.availableProjects = [];
-      },
+      error: () => { this.availableProjects = []; },
     });
   }
 
-  // ── Génération contrat ──────────────────────────────────
+  // ── Contrat ──────────────────────────────────────────────
   generateContractForOffer(offer: MyOffer): void {
     if (!offer?.id) return;
-
     this.generatingContractId = offer.id;
     this.contractSuccess      = null;
 
-    const today    = new Date().toISOString().slice(0, 10);
-    // duration est number|null dans ton modèle
-    const delai    = offer.duration ? `${offer.duration} jours` : '30 jours';
+    const today = new Date().toISOString().slice(0, 10);
+    const delai = offer.duration ? `${offer.duration} jours` : '30 jours';
 
     const req = {
       projet_id:             String(offer.project?.id ?? offer.id),
@@ -292,7 +356,6 @@ export class MyOffersComponent implements OnInit {
       projet_budget:         offer.price ?? 0,
       projet_delai:          delai,
       projet_debut:          today,
-      // Ton modèle n'a pas clientName → valeurs par défaut
       client_nom:            'Client',
       client_email:          'client@workify.com',
       freelancer_nom:        offer.freelancer?.nom ?? 'Freelancer',
@@ -317,7 +380,6 @@ export class MyOffersComponent implements OnInit {
     });
   }
 
-  // Bouton manuel pour re-télécharger
   downloadContract(offer: MyOffer): void {
     this.generateContractForOffer(offer);
   }

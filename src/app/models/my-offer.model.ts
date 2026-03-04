@@ -23,10 +23,17 @@ export interface MyOffer {
     title?: string;
     shortDescription?: string;
   };
+
+  // ⭐ Champs review
+  rating?:              number;
+  reviewComment?:       string;
+  reviewedAt?:          string;
+  freelancerReply?:     string;
+  freelancerRepliedAt?: string;
 }
 
 export enum OfferStatus {
-  PENDING = 'PENDING',
+  PENDING  = 'PENDING',
   ACCEPTED = 'ACCEPTED',
   REJECTED = 'REJECTED',
 }
